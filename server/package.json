@@ -15,7 +15,7 @@
     "@types/pg": "^8.11.6",
     "colyseus.js": "^0.15.28",
     "tsx": "^4.16.0",
-    "typescript": "^5.5.0"
+    "typescript": "5.9.3"
   },
   "main": "dist/index.js",
   "name": "@harcal/server",

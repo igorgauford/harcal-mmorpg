@@ -347,3 +347,52 @@ manifests (decor = linha da âncora; construções = `tilesColisao`).
   continua sendo o próximo passo; as construções de habitat restantes
   (casa_elfica, cabana_caverna, farol, tenda_feira, prisao) seguem no
   catálogo aguardando mapas próprios.
+
+## Deploy Render — correção do build TS5108 (2026-12-09) ✅
+
+- **Falha:** o primeiro build no Render morreu no pacote shared com
+  `tsconfig.json(1,2): error TS5108: Option 'moduleResolution=node10'
+  has been removed` — o `tsc` que rodou lá é de uma versão atual do
+  TypeScript, na qual a resolução `node10` foi removida.
+- **Causa raiz (duas frentes):** (1) o `tsconfig.base.json` declarava
+  `"moduleResolution": "node"`, que é o alias legado de `node10`;
+  (2) o TypeScript era declarado como faixa flutuante `"^5.5.0"` em
+  QUATRO lugares (`package.json` da raiz e de `shared`/`server`/
+  `client`) — localmente o lockfile segura o 5.9.3 verificado, mas
+  uma instalação nova (`npm install`, como a do Render) não tinha a
+  versão garantida e resolveu um compilador mais novo.
+- **Correção (`aaa26e2`, 7 arquivos, +10/−10):**
+  - `typescript` fixado em `"5.9.3"` EXATO nos 4 `package.json`;
+    `package-lock.json` regenerado (as 4 entradas e o pacote
+    resolvido apontam 5.9.3, com integrity).
+  - `tsconfig.base.json`: linha `moduleResolution` REMOVIDA. Com
+    `"module": "CommonJS"`, o padrão do TS 5.9 é a mesma resolução
+    (node10) — comportamento idêntico — e no TS atual a opção
+    removida simplesmente não é declarada.
+  - `shared/tsconfig.json`: `"types": ["node"]` explícito. No TS 7 a
+    inclusão automática de `@types` não alcançou o `@types/node`
+    (hoisted do server) e `Error.captureStackTrace` (usado em
+    `shared/src/schemas/errors.ts`) virou erro TS2339; com a
+    declaração explícita o shared compila nos dois compiladores.
+    Nenhum código-fonte foi alterado.
+- **Prova nas condições do Render (clone limpo fora do repo, sem
+  node_modules/dist/client/public/.env):** `npm install` (NÃO
+  `npm ci`) → resolveu TypeScript **5.9.3**; `node
+  tools/unzip-public.mjs` → 489 arquivos; `npm run build` completo
+  verde (shared → server → client, dist dos três gerados).
+- **Prova com o compilador novo:** no mesmo clone,
+  `npx -p typescript@latest` (resolveu **7.0.2**) compilou o shared
+  (`tsc -p shared/tsconfig.json`) e typecheckou o server, ambos
+  limpos — o erro TS5108 não existe mais.
+- **Suíte local (repo principal):** build completo e typecheck
+  verdes; **servidor 51/51** e **cliente 25/25**.
+- **Limitação declarada:** o `client/tsconfig.json` ainda usa
+  `baseUrl` (também removida no TS 7, erro TS5102) e, sem ele, o TS 7
+  esbarra na inferência de `rootDir` (TS6059) por causa do `paths`
+  pro shared — mexer nisso foge da correção mínima e NÃO está no
+  caminho do Render: com a versão fixada em 5.9.3, o build do client
+  está provado no clone limpo. Fica como pendência conhecida para
+  uma futura migração deliberada de compilador.
+- **Pendência operacional:** republicar os arquivos alterados no
+  GitHub (snapshot pelo conector) para o Render reconstruir — os
+  commits são locais.

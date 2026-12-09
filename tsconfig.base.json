@@ -1,1 +1,1 @@
-{"compilerOptions":{"declaration":true,"esModuleInterop":true,"forceConsistentCasingInFileNames":true,"lib":["ES2022"],"module":"CommonJS","moduleResolution":"node","noUncheckedIndexedAccess":true,"resolveJsonModule":true,"skipLibCheck":true,"sourceMap":true,"strict":true,"target":"ES2022"}}
+{"compilerOptions":{"declaration":true,"esModuleInterop":true,"forceConsistentCasingInFileNames":true,"lib":["ES2022"],"module":"CommonJS","noUncheckedIndexedAccess":true,"resolveJsonModule":true,"skipLibCheck":true,"sourceMap":true,"strict":true,"target":"ES2022"}}
