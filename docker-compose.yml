@@ -1,0 +1,25 @@
+# Banco de dados de DESENVOLVIMENTO.
+# Uso:  npm run db:up     (sobe o PostgreSQL)
+#       npm run db:down   (derruba)
+# Em produção o PostgreSQL é externo e só a DATABASE_URL importa.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: harcal-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-harcal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-harcal}
+      POSTGRES_DB: ${POSTGRES_DB:-harcal}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - harcal-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-harcal}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  harcal-pgdata:

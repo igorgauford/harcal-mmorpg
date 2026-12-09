@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Harcal Stone Online</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #0b0e14;
+        height: 100%;
+        overflow: hidden;
+        font-family: system-ui, sans-serif;
+      }
+      #game {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #hud {
+        position: fixed;
+        top: 8px;
+        left: 10px;
+        color: #e8f5ee;
+        font-size: 13px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        pointer-events: none;
+        z-index: 10;
+      }
+      #status {
+        color: #9fe8c1;
+        font-size: 14px;
+      }
+      #inventory {
+        position: fixed;
+        top: 8px;
+        right: 10px;
+        width: 250px;
+        max-height: 82vh;
+        overflow-y: auto;
+        background: rgba(10, 14, 20, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 10px;
+        color: #e8f5ee;
+        font-size: 13px;
+        z-index: 20;
+      }
+      .inv-title {
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .inv-section {
+        color: #9fe8c1;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin: 8px 0 4px;
+      }
+      .inv-empty {
+        color: #9aa7b1;
+        font-size: 12px;
+      }
+      .inv-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.06);
+        color: #e8f5ee;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        padding: 5px 8px;
+        margin-bottom: 4px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .inv-item:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .inv-icon {
+        width: 32px;
+        height: 32px;
+        image-rendering: pixelated;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      #pets {
+        position: fixed;
+        top: 8px;
+        right: 272px;
+        width: 220px;
+        background: rgba(10, 14, 20, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 10px;
+        color: #e8f5ee;
+        font-size: 13px;
+        z-index: 20;
+      }
+      #shop, #storage, #quests {
+        position: fixed;
+        width: 250px;
+        max-height: 70vh;
+        overflow-y: auto;
+        background: rgba(10, 14, 20, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 10px;
+        color: #e8f5ee;
+        font-size: 13px;
+        z-index: 20;
+      }
+      #shop { left: 10px; top: 120px; }
+      #storage { right: 10px; top: 300px; }
+      #quests { left: 10px; bottom: 10px; top: auto; }
+      #attrs { margin-top: 2px; }
+      #attrs button {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffd54a;
+        border: 1px solid rgba(255, 213, 74, 0.5);
+        border-radius: 6px;
+        padding: 2px 8px;
+        margin-right: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        pointer-events: auto;
+      }
+      #stats {
+        color: #ffb3b3;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      #zone {
+        color: #ffd54a;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      #help {
+        color: #cccccc;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+    
+    /* Chat (Etapa 10) */
+    #chat-panel { position: fixed; left: 10px; bottom: 10px; width: min(420px, 90vw);
+      display: flex; flex-direction: column; gap: 4px; z-index: 30;
+      font-family: system-ui, sans-serif; }
+    #chat-panel .chat-log { max-height: 150px; overflow-y: auto; padding: 6px 8px;
+      background: rgba(10, 12, 20, 0.62); border-radius: 8px; color: #e8e8e8;
+      font-size: 13px; line-height: 1.45; }
+    #chat-panel .chat-line.chat-global { color: #ffd54a; }
+    #chat-panel .chat-line.chat-private { color: #7fd4ff; }
+    #chat-panel .chat-line.chat-system { color: #ff9d7a; }
+    #chat-panel .chat-input { padding: 7px 9px; border-radius: 8px; border: 1px solid #555;
+      background: rgba(10, 12, 20, 0.85); color: #fff; font-size: 13px; }
+    /* Painel social (Etapa 10) */
+    #social-panel { position: fixed; right: 10px; top: 64px; width: min(340px, 92vw);
+      max-height: 76vh; overflow-y: auto; z-index: 31; }
+    #social-panel .social-row { display: flex; justify-content: space-between;
+      align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+    #social-panel .social-note { color: #bbb; font-size: 12px; }
+    #social-panel h4 { margin: 10px 0 4px; color: #ffd54a; }
+    #social-panel input { flex: 1; min-width: 0; padding: 5px 7px; border-radius: 6px;
+      border: 1px solid #555; background: #1c1f2b; color: #fff; }
+
+    /* Interface (Etapa 11): painéis, HUD, minimapa, diálogo e login */
+    .game-panel, .settings-panel, .dialogue-panel {
+      background: rgba(10, 14, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      color: #e8f5ee;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 8px;
+    }
+    .panel-close {
+      background: transparent; border: 0; color: #e8f5ee;
+      font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px;
+    }
+    #settings-button {
+      position: fixed; top: 8px; right: 188px; z-index: 25;
+      background: rgba(10, 14, 20, 0.88); color: #e8f5ee;
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px;
+      padding: 7px 12px; cursor: pointer; font-size: 13px;
+    }
+    #settings-button:hover { background: rgba(255, 255, 255, 0.14); }
+    .settings-panel {
+      position: fixed; top: 48px; right: 10px; z-index: 40;
+      width: min(320px, 92vw); padding: 12px;
+    }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 7px 0; font-size: 14px;
+    }
+    .setting-row input[type="range"] { width: 150px; }
+    .settings-note { color: #aeb9c4; font-size: 12px; margin: 8px 0 0; }
+    #minimap {
+      position: fixed; top: 8px; right: 10px; z-index: 15;
+      width: 168px; height: 168px;
+      border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px;
+      background: #10151f; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+    #inventory { top: 188px; }
+    #pets { top: 188px; }
+    #storage { top: 478px; }
+    #stats { width: min(300px, 74vw); color: #e8f5ee; }
+    .hud-main { font-size: 12px; white-space: nowrap; }
+    .hud-bars { display: grid; gap: 3px; margin-top: 3px; }
+    .hud-bar {
+      height: 8px; border-radius: 999px; overflow: hidden;
+      background: rgba(0, 0, 0, 0.62); border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .hud-bar-fill { height: 100%; width: 0; transition: width 160ms ease; }
+    .hud-bar-fill.hp-fill { background: #e5484d; }
+    .hud-bar-fill.xp-fill { background: #42a5f5; }
+    .hud-sub { color: #cfe8ff; font-size: 11px; margin-top: 2px; }
+    .dialogue-panel {
+      position: fixed; left: 50%; bottom: 118px; transform: translateX(-50%);
+      z-index: 35; width: min(560px, 92vw); padding: 12px;
+    }
+    .dialogue-title { color: #ffd54a; font-weight: 700; margin-bottom: 4px; }
+    .dialogue-lines p { margin: 3px 0; line-height: 1.45; }
+    .dialogue-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .dialogue-actions button {
+      background: rgba(255, 255, 255, 0.08); color: #e8f5ee;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 7px;
+      padding: 6px 10px; cursor: pointer;
+    }
+    .dialogue-actions button:hover { background: rgba(255, 255, 255, 0.16); }
+    .login-screen {
+      position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px; box-sizing: border-box;
+      background: radial-gradient(circle at 50% 28%, #234038 0, #0b0e14 62%);
+      color: #e8f5ee; font-family: system-ui, sans-serif;
+    }
+    .login-card {
+      width: min(460px, 94vw); max-height: 94vh; overflow-y: auto;
+      background: rgba(10, 14, 20, 0.94); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px; padding: 22px; box-sizing: border-box;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+    .login-title { margin: 0 0 8px; font-size: 26px; }
+    .login-section-title { margin: 18px 0 8px; font-size: 18px; }
+    .login-muted { color: #aeb9c4; line-height: 1.45; }
+    .login-form { display: grid; gap: 9px; margin-top: 14px; }
+    .login-label { color: #cfe8ff; font-size: 13px; margin-top: 14px; display: block; }
+    .login-input {
+      width: 100%; box-sizing: border-box; padding: 10px 11px;
+      border-radius: 8px; border: 1px solid #4a5568;
+      background: #171c28; color: #fff; font-size: 15px;
+    }
+    .login-button {
+      width: 100%; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08); color: #e8f5ee; font-size: 14px;
+    }
+    .login-button.primary { background: #2f7d4f; border-color: #57d957; font-weight: 700; }
+    .login-button.danger { background: rgba(229, 72, 77, 0.16); border-color: rgba(229, 72, 77, 0.55); }
+    .login-button.link { background: transparent; border: 0; color: #9fe8c1; }
+    .login-button:disabled { opacity: 0.55; cursor: wait; }
+    .login-error { color: #ff9d9d; min-height: 1em; margin: 2px 0; }
+    .login-divider { text-align: center; color: #7f8b99; margin: 16px 0 2px; }
+    .character-list { display: grid; gap: 9px; margin-top: 12px; }
+    .character-card {
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+      padding: 12px; background: rgba(255, 255, 255, 0.05);
+    }
+    .character-name { margin: 0; font-size: 18px; }
+    .character-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 760px) {
+      #hud { max-width: 62vw; }
+      #help { display: none; }
+      #minimap { width: 112px; height: 112px; }
+      #settings-button { right: 130px; padding: 6px 9px; font-size: 12px; }
+      #inventory { top: 132px; right: 10px; width: min(250px, 78vw); }
+      #pets { top: auto; bottom: 178px; right: 10px; width: min(220px, 72vw); }
+      #shop, #storage, #quests, #social-panel, .settings-panel {
+        left: 10px; right: 10px; width: auto; max-height: 48vh;
+      }
+      #shop { top: auto; bottom: 178px; }
+      #storage { top: auto; bottom: 178px; }
+      #quests { bottom: 178px; }
+      #social-panel { top: auto; bottom: 178px; }
+      .settings-panel { top: 46px; bottom: auto; }
+      .dialogue-panel { bottom: 172px; }
+      #chat-panel { width: min(360px, calc(100vw - 20px)); }
+      #chat-panel .chat-log { max-height: 96px; }
+      .character-actions { grid-template-columns: 1fr; }
+    }
+</style>
+  </head>
+  <body>
+    <div id="inventory"></div>
+    <div id="pets"></div>
+    <div id="shop"></div>
+    <div id="storage"></div>
+    <div id="quests"></div>
+    <canvas id="game"></canvas>
+    <button id="settings-button" type="button">⚙ Configurações</button>
+    <div id="hud">
+      <div id="status">Carregando...</div>
+      <div id="stats"></div>
+      <div id="attrs"></div>
+      <div id="zone"></div>
+      <div id="help">WASD/setas ou joystick para andar · F conversar · Espaço atacar · G pegar item · I inventário · B armazém · M missões · O social · C configurações · Enter chat — Harcal Stone Online (motor Canvas próprio)</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

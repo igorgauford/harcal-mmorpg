@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-09T20:42:06.935Z",
+  "phases": [
+    {
+      "target": 20,
+      "joinedOkTotal": 20,
+      "joinFailuresTotal": 0,
+      "aliveAfterHold": 20,
+      "botErrorsTotal": 0,
+      "joinMsAvg": 15,
+      "joinMsP95": 54,
+      "serverRssMb": 65
+    },
+    {
+      "target": 50,
+      "joinedOkTotal": 50,
+      "joinFailuresTotal": 0,
+      "aliveAfterHold": 50,
+      "botErrorsTotal": 0,
+      "joinMsAvg": 11,
+      "joinMsP95": 36,
+      "serverRssMb": 65
+    },
+    {
+      "target": 100,
+      "joinedOkTotal": 100,
+      "joinFailuresTotal": 0,
+      "aliveAfterHold": 100,
+      "botErrorsTotal": 0,
+      "joinMsAvg": 12,
+      "joinMsP95": 41,
+      "serverRssMb": 65
+    }
+  ],
+  "finalHealth": {
+    "status": "ok",
+    "env": "test",
+    "db": "up",
+    "uptimeSeconds": 34,
+    "timestamp": "2026-12-09T20:42:41.035Z"
+  },
+  "finishedAt": "2026-12-09T20:42:41.040Z"
+}

@@ -1,0 +1,52 @@
+# ============================================================
+# Harcal MMORPG — Blueprint de deploy no Render (serviço único)
+#
+# Um ÚNICO serviço web Node: o servidor Express/Colyseus serve a
+# API, o WebSocket E o cliente web (client/dist) na mesma porta
+# (ver server/src/static-client.ts). O banco PostgreSQL é EXTERNO
+# (Neon, plano gratuito) e entra pela variável DATABASE_URL.
+#
+# Uso: no painel do Render, "New + → Blueprint", selecione o
+# repositório GitHub deste projeto — o Render lê este arquivo.
+# As variáveis com `sync: false` NÃO têm valor aqui de propósito:
+# o Render pede para preenchê-las no cadastro do serviço.
+# NUNCA escreva segredos reais neste arquivo.
+# Passo a passo completo: docs/IMPLANTACAO.md, seção
+# "Deploy no Render + banco Neon".
+# ============================================================
+services:
+  - type: web
+    name: harcal-mmorpg
+    runtime: node
+    plan: free
+    # Build do monorepo inteiro: shared -> server -> client.
+    # O passo do meio descompacta client-public.zip (os binários de
+    # client/public, que não sobem pelo Git) antes de compilar —
+    # ver tools/unzip-public.mjs.
+    buildCommand: npm install && node tools/unzip-public.mjs && npm run build
+    # Sobe o servidor compilado (server/dist), que serve tudo.
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Connection string do PostgreSQL do Neon (com sslmode=require).
+      - key: DATABASE_URL
+        sync: false
+      # Segredo dos tokens: o Render GERA o valor sozinho
+      # (generateValue) — ninguém digita nem vê o segredo.
+      - key: JWT_SECRET
+        generateValue: true
+      # E-mail(s) da conta GM (role admin), separados por vírgula.
+      # A conta é promovida automaticamente no cadastro/login.
+      - key: GM_EMAILS
+        sync: false
+      - key: LOG_LEVEL
+        value: info
+      - key: ROOM_MAX_CLIENTS
+        value: "50"
+      # Produção: só entra quem tem conta (sem modo convidado).
+      - key: ALLOW_GUESTS
+        value: "false"
+      # PORT não é declarada: o Render injeta a porta sozinho e o
+      # servidor já lê process.env.PORT.

@@ -1,0 +1,29 @@
+{
+  "description": "Harcal Stone Online — MMORPG 2D (monorepo: client Phaser + server Colyseus + shared)",
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "harcal-mmorpg",
+  "private": true,
+  "scripts": {
+    "build": "npm run build -w @harcal/shared && npm run build -w @harcal/server && npm run build -w @harcal/client",
+    "build:shared": "npm run build -w @harcal/shared",
+    "db:down": "docker compose down",
+    "db:up": "docker compose up -d postgres",
+    "dev": "npm run dev:server & npm run dev:client",
+    "dev:client": "npm run dev -w @harcal/client",
+    "dev:server": "npm run dev -w @harcal/server",
+    "start": "npm run start -w @harcal/server",
+    "typecheck": "npm run build -w @harcal/shared && npm run typecheck -w @harcal/server && npm run typecheck -w @harcal/client",
+    "db:migrate": "npm run db:migrate -w @harcal/server"
+  },
+  "version": "0.1.0",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ]
+}

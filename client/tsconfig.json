@@ -1,0 +1,1 @@
+{"compilerOptions":{"baseUrl":".","declaration":false,"lib":["ES2022","DOM","DOM.Iterable"],"module":"ESNext","moduleResolution":"bundler","noEmit":true,"outDir":"dist","paths":{"@harcal/shared":["../shared/src/index.ts"]},"sourceMap":true,"useDefineForClassFields":true},"extends":"../tsconfig.base.json","include":["src","vite.config.ts"]}
