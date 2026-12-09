@@ -396,3 +396,71 @@ manifests (decor = linha da âncora; construções = `tilesColisao`).
 - **Pendência operacional:** republicar os arquivos alterados no
   GitHub (snapshot pelo conector) para o Render reconstruir — os
   commits são locais.
+
+## Deploy Render — correção do build TS7016, Deploy 2 (2026-12-09) ✅
+
+- **Sintoma:** o Deploy 2 do Render (commit `cfbefaa`, já com a
+  correção do TS5108) falhou no build do **server**: TS7016 (sem
+  declarações de tipos) para `express` (`src/index.ts`,
+  `src/social/routes.ts`, `src/static-client.ts`) e para `pg`
+  (`src/database/migrate.ts`, `src/database/pool.ts`), mais TS2339
+  (`body`/`params`/`header` inexistentes em `AuthedRequest`) e TS7006
+  (parâmetros com `any` implícito) de consequência. Local e clone
+  limpo com `npm install` comum: tudo verde.
+- **Reprodução (antes de corrigir):** clone limpo + `NODE_ENV=production
+  npm install` → a árvore instalada fica SEM `@types/express` e
+  `@types/pg` (sobram em `node_modules/@types` só `node`, `ws`,
+  `jsonwebtoken` e `ms`, que são dependências transitivas de pacotes
+  de produção) e sem `tsc`/`vite`. Rodando um `tsc` 5.9.3 externo
+  sobre essa árvore: shared compila (só precisa de `@types/node`) e o
+  server quebra com **40 erros — 8× TS7016, 16× TS2339, 16× TS7006 —
+  nos mesmos arquivos do log do Render**. A variante
+  `npm install --omit=dev` produz a árvore idêntica (é o mesmo
+  comportamento do npm; `--production` é o alias legado dela).
+- **Causa raiz (confirmada pela reprodução):** o `render.yaml`
+  declara `NODE_ENV: production` como variável do serviço, e o
+  Render expõe as variáveis do serviço TAMBÉM durante o build —
+  logo o `npm install` do `buildCommand` roda em modo produção e o
+  npm **omite todas as devDependencies** de todos os workspaces.
+  Tudo que o build consome e vivia só em devDependencies sumiu da
+  árvore: `typescript`, `vite`, `@types/express`, `@types/pg`
+  (`@types/node` sobreviveu por vazamento transitivo, por isso o
+  shared passou e o erro apareceu só no server). No Render um `tsc`
+  ainda era alcançável no ambiente de build, então a falha apareceu
+  como TS7016/TS2339/TS7006 em vez de "tsc: not found".
+- **Correção (commit `deploy-render-6`; nenhum código-fonte):**
+  tudo que o BUILD consome virou `dependencies` (produção) no
+  workspace dono:
+  - `server/package.json`: `@types/express` (^4.17.21),
+    `@types/node` (^20.14.0), `@types/pg` (^8.11.6) e `typescript`
+    (5.9.3) movidos de devDependencies para dependencies.
+    Permanecem em devDependencies só `tsx` e `colyseus.js`
+    (dev/testes — o build e o `start` não os usam).
+  - `shared/package.json`: `typescript` movido para dependencies e
+    `@types/node` (^20.14.0) declarado em dependencies — o
+    `tsconfig` do shared exige `types: ["node"]`; antes ele só
+    funcionava porque o `@types/node` vazava de outro pacote.
+  - `client/package.json`: `typescript` (5.9.3) e `vite` (^5.4.0)
+    movidos para dependencies (o build do client é `tsc --noEmit &&
+    vite build`); o bloco devDependencies, vazio, foi removido.
+  - `package-lock.json` regenerado: `@types/express`, `@types/pg`,
+    `typescript` e `vite` não carregam mais a marca `dev: true`.
+  - `render.yaml` NÃO mudou: com as dependências do build em
+    `dependencies`, o `npm install` em modo produção basta —
+    adicionar `--include=dev` ao buildCommand seria redundante e
+    incharia o build no plano gratuito.
+- **Provas (clone limpo fora do repo, sem node_modules/dist/.env):**
+  - Variante que reproduzia a falha — `NODE_ENV=production npm
+    install` → `@types` completos (express, pg, node e suas
+    dependências de tipos), `tsc` e `vite` presentes;
+    `node tools/unzip-public.mjs` → 489 arquivos; `npm run build`
+    completo verde (shared → server → client, com o build de
+    produção do Vite).
+  - Instalação comum — `npm install` → unzip → build completo
+    verde, dist dos três pacotes gerados.
+  - **Suíte local (repo principal):** build completo e typecheck
+    verdes; **servidor 51/51** e **cliente 25/25**.
+- **Pendência operacional:** republicar os arquivos alterados no
+  GitHub (snapshot pelo conector: os 3 `package.json` e o
+  `package-lock.json`) para o Render reconstruir — os commits são
+  locais.
